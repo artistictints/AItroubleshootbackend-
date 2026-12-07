@@ -18,7 +18,6 @@ import org.springframework.web.filter.OncePerRequestFilter;
 import java.io.IOException;
 import java.time.Instant;
 import java.util.Arrays;
-import java.util.Map;
 
 @Component
 public class AuthenticationFilter extends OncePerRequestFilter {
@@ -32,14 +31,6 @@ public class AuthenticationFilter extends OncePerRequestFilter {
     }
 
     @Override
-    protected boolean shouldNotFilter(HttpServletRequest request) {
-        String path = request.getRequestURI();
-        return "OPTIONS".equalsIgnoreCase(request.getMethod())
-                || (("POST".equalsIgnoreCase(request.getMethod()))
-                && ("/api/users/register".equals(path) || "/api/auth/login".equals(path)));
-    }
-
-    @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
         addCorsHeaders(request, response);
@@ -47,6 +38,14 @@ public class AuthenticationFilter extends OncePerRequestFilter {
             response.setStatus(HttpServletResponse.SC_NO_CONTENT);
             return;
         }
+        String path = request.getRequestURI();
+        boolean publicAuth = "POST".equalsIgnoreCase(request.getMethod())
+                && ("/api/users/register".equals(path) || "/api/auth/login".equals(path));
+        if (publicAuth) {
+            chain.doFilter(request, response);
+            return;
+        }
+
         String token = request.getCookies() == null ? null : Arrays.stream(request.getCookies())
                 .filter(cookie -> "authToken".equals(cookie.getName())).map(Cookie::getValue).findFirst().orElse(null);
         if (token == null || token.isBlank()) {
@@ -62,7 +61,7 @@ public class AuthenticationFilter extends OncePerRequestFilter {
                 return;
             }
             User user = stored.getUser();
-            if (request.getRequestURI().startsWith("/admin") && user.getRole() != Role.ADMIN) {
+            if (path.startsWith("/admin") && user.getRole() != Role.ADMIN) {
                 writeJsonError(response, 403, "Admin role required.");
                 return;
             }
