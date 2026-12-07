@@ -30,7 +30,7 @@ public class RegistrationRateLimitFilter extends OncePerRequestFilter {
         Window window = windows.compute(address, (key, current) -> current == null || now - current.startedAt >= WINDOW_MILLIS
                 ? new Window(now, new AtomicInteger()) : current);
         if (window.count.incrementAndGet() > LIMIT) {
-            response.setStatus(HttpServletResponse.SC_TOO_MANY_REQUESTS);
+            response.setStatus(429);
             response.setContentType("application/json");
             response.getWriter().write("{\"message\":\"Too many registration attempts. Please try again in a minute.\"}");
             return;
