@@ -17,4 +17,7 @@ public class AuthToken {
     private Instant expiresAt;
     protected AuthToken() { }
     public AuthToken(User user, String token, Instant expiresAt) { this.user = user; this.token = token; this.expiresAt = expiresAt; }
+    public User getUser() { return user; }
+    public String getToken() { return token; }
+    public Instant getExpiresAt() { return expiresAt; }
 }
