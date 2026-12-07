@@ -1,6 +1,7 @@
 package com.diagnostiqai.service;
 
 import com.diagnostiqai.entity.User;
+import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import org.springframework.beans.factory.annotation.Value;
@@ -23,5 +24,8 @@ public class JwtService {
     public String createToken(User user, Instant now) {
         return Jwts.builder().subject(user.getUsername()).claim("role", user.getRole().name())
                 .issuedAt(Date.from(now)).expiration(Date.from(now.plusMillis(expirationMs))).signWith(key).compact();
+    }
+    public Claims parseToken(String token) {
+        return Jwts.parser().verifyWith(key).build().parseSignedClaims(token).getPayload();
     }
 }
